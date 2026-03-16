@@ -1,0 +1,183 @@
+/* ===========================================
+   GlowUp Design System - CSS Variables
+   Unified design tokens for the entire platform
+   =========================================== */
+
+:root {
+  /* ─── Color Palette ─────────────────────── */
+  --color-primary-50: #F3F0FF;
+  --color-primary-100: #E5DEFF;
+  --color-primary-200: #C4B5FD;
+  --color-primary-300: #A78BFA;
+  --color-primary-400: #8B5CF6;
+  --color-primary-500: #6C5CE7;
+  --color-primary-600: #5B4BD4;
+  --color-primary-700: #4C3EC0;
+  --color-primary-800: #3C319C;
+  --color-primary-900: #2E2578;
+
+  --color-secondary-50: #E0FFFE;
+  --color-secondary-100: #B3FFFC;
+  --color-secondary-200: #80FFF8;
+  --color-secondary-300: #4DFAF2;
+  --color-secondary-400: #00E5DF;
+  --color-secondary-500: #00CEC9;
+  --color-secondary-600: #00B3AE;
+  --color-secondary-700: #009993;
+  --color-secondary-800: #007F7A;
+  --color-secondary-900: #005F5C;
+
+  --color-accent-50: #FFF0F6;
+  --color-accent-100: #FFDEEB;
+  --color-accent-200: #FDB8D0;
+  --color-accent-300: #FD94B9;
+  --color-accent-400: #FD79A8;
+  --color-accent-500: #E84393;
+  --color-accent-600: #D63384;
+  --color-accent-700: #B32870;
+  --color-accent-800: #8C1D58;
+  --color-accent-900: #661440;
+
+  --color-success: #00B894;
+  --color-success-light: #55EFC4;
+  --color-success-dark: #008E72;
+
+  --color-warning: #FDCB6E;
+  --color-warning-light: #FFEAA7;
+  --color-warning-dark: #E4B04E;
+
+  --color-danger: #FF7675;
+  --color-danger-light: #FAB1A0;
+  --color-danger-dark: #D63031;
+
+  --color-info: #74B9FF;
+  --color-info-light: #A8D8FF;
+  --color-info-dark: #0984E3;
+
+  /* ─── Light Mode Minimalista (Default) ──────────────── */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --bg-tertiary: #F1F5F9;
+  --bg-elevated: #FFFFFF;
+  --bg-overlay: rgba(255, 255, 255, 0.85);
+
+  --surface-glass: rgba(255, 255, 255, 0.7);
+  --surface-glass-hover: rgba(255, 255, 255, 0.95);
+  --surface-glass-border: rgba(0, 0, 0, 0.05);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  --border-default: #E2E8F0;
+  --border-muted: #F1F5F9;
+  --border-accent: var(--color-primary-500);
+
+  /* ─── Typography ────────────────────────── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', var(--font-sans);
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+
+  --font-light: 300;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* ─── Spacing (4px grid) ────────────────── */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* ─── Border Radius ─────────────────────── */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* ─── Shadows ───────────────────────────── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 20px rgba(108, 92, 231, 0.3);
+  --shadow-glow-accent: 0 0 20px rgba(253, 121, 168, 0.3);
+
+  /* ─── Transitions ───────────────────────── */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ─── Z-Index Scale ─────────────────────── */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
+
+  /* ─── Container Widths ──────────────────── */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1536px;
+}
+
+/* ─── Light Theme ─────────────────────────── */
+[data-theme="light"] {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F6F8FA;
+  --bg-tertiary: #F0F2F5;
+  --bg-elevated: #FFFFFF;
+  --bg-overlay: rgba(0, 0, 0, 0.4);
+
+  --surface-glass: rgba(255, 255, 255, 0.75);
+  --surface-glass-hover: rgba(255, 255, 255, 0.9);
+  --surface-glass-border: rgba(0, 0, 0, 0.08);
+
+  --text-primary: #1B1F23;
+  --text-secondary: #57606A;
+  --text-tertiary: #8B949E;
+  --text-inverse: #F0F6FC;
+
+  --border-default: #D0D7DE;
+  --border-muted: #E1E4E8;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+}

@@ -1,0 +1,540 @@
+// ===========================================
+// GlowUp SaaS - Database Schema
+// Multi-tenant beauty & wellness platform
+// ===========================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── MULTI-TENANCY ───────────────────────────
+model Tenant {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  customDomain  String?   @unique
+  logo          String?
+  coverImage    String?
+  description   String?   @db.Text
+  phone         String?
+  email         String?
+  website       String?
+  type          TenantType @default(BUSINESS)
+  status        TenantStatus @default(ACTIVE)
+  
+  // Subscription
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  
+  // Settings
+  enableHomeVisit Boolean @default(false)
+  currency        String  @default("USD")
+  timezone        String  @default("America/New_York")
+  
+  // Relations
+  locations     Location[]
+  professionals Professional[]
+  services      Service[]
+  bookings      Booking[]
+  reviews       Review[]
+  notifications Notification[]
+  landingPage   LandingPage?
+  wabaConfig    WABAConfig?
+  aiConversations AIConversation[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([customDomain])
+}
+
+enum TenantType {
+  BUSINESS      // Barbershop, Salon, Spa
+  INDIVIDUAL    // Independent professional
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  TRIAL
+  CANCELLED
+}
+
+// ─── USERS & AUTHENTICATION ──────────────────
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  phone         String?
+  avatar        String?
+  password      String?
+  role          UserRole  @default(CLIENT)
+  emailVerified DateTime?
+  
+  // Social Auth
+  accounts      Account[]
+  sessions      Session[]
+  
+  // Professional profile (if applicable)
+  professional  Professional?
+  
+  // Client relations
+  bookings      Booking[]     @relation("ClientBookings")
+  reviews       Review[]
+  notifications Notification[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  BUSINESS_OWNER
+  PROFESSIONAL
+  STAFF
+  CLIENT
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── LOCATIONS ───────────────────────────────
+model Location {
+  id        String @id @default(cuid())
+  tenantId  String
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name      String
+  address   String
+  city      String
+  state     String?
+  zipCode   String?
+  country   String @default("US")
+  latitude  Float?
+  longitude Float?
+  phone     String?
+  email     String?
+  isMain    Boolean @default(false)
+  isActive  Boolean @default(true)
+  
+  // Relations
+  professionals Professional[]
+  schedules     Schedule[]
+  bookings      Booking[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ─── PROFESSIONALS ───────────────────────────
+model Professional {
+  id        String @id @default(cuid())
+  userId    String @unique
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenantId  String
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  // Profile
+  displayName   String
+  bio           String?   @db.Text
+  specialties   String?   @db.Text  // JSON array
+  portfolio     String?   @db.Text  // JSON array of image URLs
+  
+  // Location (for staff)
+  locationId    String?
+  location      Location? @relation(fields: [locationId], references: [id])
+  
+  // Settings
+  isIndependent Boolean @default(false)
+  enableHomeVisit Boolean @default(false)
+  homeVisitRadius Float? // km
+  homeVisitFee    Float?
+  isActive        Boolean @default(true)
+  
+  // Relations
+  services    ProfessionalService[]
+  schedules   Schedule[]
+  bookings    Booking[]
+  reviews     Review[]
+  landingPage LandingPage? @relation("ProfessionalLanding")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([locationId])
+}
+
+// ─── SERVICES ────────────────────────────────
+model Service {
+  id        String @id @default(cuid())
+  tenantId  String
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name        String
+  description String?   @db.Text
+  category    ServiceCategory
+  duration    Int       // minutes
+  price       Float
+  image       String?
+  isActive    Boolean   @default(true)
+  
+  // Relations
+  professionals ProfessionalService[]
+  bookings      Booking[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([category])
+}
+
+model ProfessionalService {
+  id             String @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  serviceId      String
+  service        Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  
+  customPrice    Float?  // Override tenant price
+  customDuration Int?    // Override duration
+  
+  @@unique([professionalId, serviceId])
+}
+
+enum ServiceCategory {
+  HAIRCUT
+  HAIRSTYLING
+  COLORING
+  BEARD
+  SHAVING
+  MASSAGE
+  FACIAL
+  NAILS
+  EYEBROWS
+  EYELASHES
+  WAXING
+  MAKEUP
+  SPA
+  OTHER
+}
+
+// ─── SCHEDULES ───────────────────────────────
+model Schedule {
+  id             String @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  locationId     String?
+  location       Location? @relation(fields: [locationId], references: [id])
+  
+  dayOfWeek   Int      // 0=Sunday, 6=Saturday
+  startTime   String   // "09:00"
+  endTime     String   // "18:00"
+  breakStart  String?  // "12:00"
+  breakEnd    String?  // "13:00"
+  isActive    Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([professionalId])
+  @@index([locationId])
+}
+
+// ─── BOOKINGS ────────────────────────────────
+model Booking {
+  id        String @id @default(cuid())
+  tenantId  String
+  tenant    Tenant @relation(fields: [tenantId], references: [id])
+  
+  clientId       String
+  client         User @relation("ClientBookings", fields: [clientId], references: [id])
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  serviceId      String
+  service        Service @relation(fields: [serviceId], references: [id])
+  locationId     String?
+  location       Location? @relation(fields: [locationId], references: [id])
+  
+  // Booking details
+  date           DateTime
+  startTime      String
+  endTime        String
+  status         BookingStatus @default(PENDING)
+  totalPrice     Float
+  notes          String?      @db.Text
+  
+  // Home visit
+  isHomeVisit    Boolean @default(false)
+  clientLatitude  Float?
+  clientLongitude Float?
+  clientAddress   String?
+  
+  // Cancellation
+  cancelledBy    String?
+  cancelReason   String?  @db.Text
+  cancelledAt    DateTime?
+  
+  // Reminders
+  reminderSent   Boolean @default(false)
+  
+  // Review
+  review         Review?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([clientId])
+  @@index([professionalId])
+  @@index([date])
+  @@index([status])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// ─── REVIEWS ─────────────────────────────────
+model Review {
+  id        String @id @default(cuid())
+  tenantId  String
+  tenant    Tenant @relation(fields: [tenantId], references: [id])
+  
+  bookingId      String @unique
+  booking        Booking @relation(fields: [bookingId], references: [id])
+  clientId       String
+  client         User @relation(fields: [clientId], references: [id])
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  
+  rating    Int     // 1-5
+  comment   String? @db.Text
+  response  String? @db.Text  // Professional response
+  images    String? @db.Text  // JSON array of URLs
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([professionalId])
+}
+
+// ─── SUBSCRIPTIONS ───────────────────────────
+model Plan {
+  id          String @id @default(cuid())
+  name        String
+  slug        String @unique
+  description String? @db.Text
+  price       Float
+  interval    PlanInterval @default(MONTHLY)
+  
+  // Limits
+  maxLocations     Int @default(1)
+  maxProfessionals Int @default(5)
+  maxBookingsMonth Int @default(500)
+  enableAI         Boolean @default(false)
+  enableWhatsApp   Boolean @default(false)
+  enableHomeVisit  Boolean @default(false)
+  enableCustomDomain Boolean @default(false)
+  
+  subscriptions Subscription[]
+  
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscription {
+  id       String @id @default(cuid())
+  planId   String
+  plan     Plan   @relation(fields: [planId], references: [id])
+  
+  status       SubscriptionStatus @default(ACTIVE)
+  startDate    DateTime @default(now())
+  endDate      DateTime?
+  trialEndsAt  DateTime?
+  
+  tenants  Tenant[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([planId])
+}
+
+enum PlanInterval {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  TRIAL
+}
+
+// ─── NOTIFICATIONS ───────────────────────────
+model Notification {
+  id       String @id @default(cuid())
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+  
+  type     NotificationType
+  title    String
+  message  String  @db.Text
+  data     String? @db.Text  // JSON metadata
+  read     Boolean @default(false)
+  channel  NotificationChannel @default(IN_APP)
+  
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([tenantId])
+}
+
+enum NotificationType {
+  BOOKING_CREATED
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  BOOKING_REMINDER
+  REVIEW_RECEIVED
+  SYSTEM_ALERT
+  PROMOTION
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  WHATSAPP
+  SMS
+}
+
+// ─── LANDING PAGES ───────────────────────────
+model LandingPage {
+  id       String @id @default(cuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  
+  professionalId String? @unique
+  professional   Professional? @relation("ProfessionalLanding", fields: [professionalId], references: [id])
+  
+  // Customization
+  headline    String?
+  tagline     String?  @db.Text
+  heroImage   String?
+  theme       String?  @db.Text  // JSON theme overrides
+  sections    String?  @db.LongText  // JSON page sections
+  
+  isPublished Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── WHATSAPP BUSINESS API ───────────────────
+model WABAConfig {
+  id       String @id @default(cuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  
+  phoneNumberId  String
+  accessToken    String  @db.Text
+  businessId     String
+  webhookSecret  String?
+  isActive       Boolean @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── AI AGENT ────────────────────────────────
+model AIConversation {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  
+  externalId  String?  // WhatsApp message ID, etc.
+  channel     String   @default("whatsapp")
+  clientPhone String?
+  clientName  String?
+  
+  messages    AIMessage[]
+  status      AIConversationStatus @default(ACTIVE)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model AIMessage {
+  id             String @id @default(cuid())
+  conversationId String
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  role    AIMessageRole
+  content String @db.Text
+  
+  createdAt DateTime @default(now())
+
+  @@index([conversationId])
+}
+
+enum AIConversationStatus {
+  ACTIVE
+  RESOLVED
+  ESCALATED
+}
+
+enum AIMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
